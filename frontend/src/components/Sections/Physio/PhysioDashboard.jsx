@@ -412,9 +412,9 @@ const PhysioDashboard = () => {
         const token = localStorage.getItem('token');
         const userEmail = user?.email;
 
-        if (!token || !userEmail) {
-          throw new Error('Authentication information missing!');
-        }
+        // if (!token || !userEmail) {
+        //   throw new Error('Authentication information missing!');
+        // }
 
         const response = await axios.get(`http://localhost:8080/api/physio/profile/email/${userEmail}`, {
           headers: {

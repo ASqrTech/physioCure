@@ -62,6 +62,10 @@ const appointmentSchema = new mongoose.Schema({
     physioArrived: {
         type: Boolean,
         default: undefined
+    },
+    prescriptionFile: {
+        type: String,
+        default: null
     }
 }, {
     timestamps: true

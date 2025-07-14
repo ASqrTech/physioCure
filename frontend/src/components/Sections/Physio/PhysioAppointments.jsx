@@ -219,6 +219,19 @@ const PhysioAppointments = () => {
                                         {appointment.physioArrived ? 'You attended this appointment' : 'You missed this appointment'}
                                     </HistoryStatus>
                                 )}
+                                {appointment.prescriptionFile && (
+                                    <Detail>
+                                        <Label>Prescription/Report:</Label>
+                                        <a
+                                            href={`http://localhost:8080/api/appointment/file/${appointment.prescriptionFile}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{ color: '#3498db', textDecoration: 'underline', fontWeight: 500 }}
+                                        >
+                                            View File
+                                        </a>
+                                    </Detail>
+                                )}
                             </CardBody>
                             {appointment.status === 'pending' && (
                                 <ActionButtons>

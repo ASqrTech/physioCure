@@ -198,3 +198,17 @@ exports.getCurrentUser = async (req, res) => {
         res.status(500).json({ message: 'Error fetching user data' });
     }
 };
+
+// Update user profile
+exports.updateProfile = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            { phone: req.body.phone, address: req.body.address },
+            { new: true }
+        );
+        res.json({ success: true, user });
+    } catch (err) {
+        res.status(500).json({ success: false, msg: 'Error updating profile' });
+    }
+}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styled from 'styled-components';
 import { useAuth } from '../../context/AuthContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import LogoIcon from '../../assets/svg/Logo';
 import LoadingSpinner from '../Elements/LoadingSpinner';
 
@@ -243,7 +243,7 @@ const MyAppointments = () => {
                 <AppointmentsGrid>
                     {sortedFilteredAppointments.map((appointment) => (
                         <AppointmentCard key={appointment._id}>
-                            <CardHeader>
+                            <CardHeader status={appointment.status}>
                                 <AppointmentDate>
                                     {new Date(appointment.date).toLocaleDateString()}
                                 </AppointmentDate>
@@ -297,6 +297,19 @@ const MyAppointments = () => {
                                     <Detail>
                                         <Label>Notes:</Label>
                                         <Value>{appointment.notes}</Value>
+                                    </Detail>
+                                )}
+                                {appointment.prescriptionFile && (
+                                    <Detail>
+                                        <Label>Prescription/Report:</Label>
+                                        <a
+                                            href={`http://localhost:8080/api/appointment/file/${appointment.prescriptionFile}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{ color: '#3498db', textDecoration: 'underline', fontWeight: 500 }}
+                                        >
+                                            View File
+                                        </a>
                                     </Detail>
                                 )}
                                 {appointment.status === 'confirmed' && isAppointmentPast(appointment.date) && user?.role === 'user' && (
@@ -363,60 +376,60 @@ const MyAppointments = () => {
 };
 
 const Wrapper = styled.div`
-    padding: 40px 20px;
+    padding: 2rem;
     max-width: 1200px;
     margin: 0 auto;
-    background-color: #f5f8fa;
-    min-height: 100vh;
 `;
 
-const Title = styled.h1`
-    font-size: 32px;
-    color: #2e4a59;
-    margin-bottom: 2rem;
+const Title = styled.h2`
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
     text-align: center;
+    font-size: 1.8rem;
 `;
 
 const AppointmentsGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    padding: 20px;
+    gap: 1.5rem;
 `;
 
 const AppointmentCard = styled.div`
     background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     overflow: hidden;
-    transition: transform 0.2s;
-
-    &:hover {
-        transform: translateY(-5px);
-    }
 `;
 
 const CardHeader = styled.div`
-    background: #2e8b8e;
+    background: ${props => {
+        switch(props.status) {
+            case 'confirmed': return '#4caf50';
+            case 'cancelled': return '#f44336';
+            default: return '#2196f3';
+        }
+    }};
     color: white;
-    padding: 15px;
+    padding: 1rem;
     display: flex;
     justify-content: space-between;
-    align-items: center;
 `;
 
 const AppointmentDate = styled.span`
     font-size: 16px;
     font-weight: 600;
+    color: white;
 `;
 
 const AppointmentTime = styled.span`
     font-size: 14px;
     font-weight: 500;
+    color: white;
+    margin-left: 10px;
 `;
 
 const CardBody = styled.div`
-    padding: 20px;
+    padding: 1rem;
 `;
 
 const Detail = styled.div`
@@ -424,178 +437,120 @@ const Detail = styled.div`
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    flex-direction: column;
 `;
 
 const Label = styled.span`
     font-weight: 600;
-    color: #2e4a59;
-    min-width: 80px;
+    color: #666;
+    display: block;
+    margin-bottom: 0.3rem;
 `;
 
-const Value = styled.span`
-    color: #4a5568;
-    flex: 1;
-    
+const Value = styled.div`
+    color: #2c3e50;
     small {
-        margin-top: 4px;
-    }
-
-    &:empty::before {
-        content: 'Not available';
-        color: #a0aec0;
-        font-style: italic;
+        display: block;
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 0.2rem;
     }
 `;
 
 const Status = styled.span`
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    background-color: ${({ status }) => {
-        switch (status) {
-            case 'pending': return '#ffd700';
-            case 'confirmed': return '#4caf50';
-            case 'cancelled': return '#f44336';
-            default: return '#718096';
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    background: ${props => {
+        switch(props.status) {
+            case 'confirmed': return '#e8f5e9';
+            case 'cancelled': return '#ffebee';
+            default: return '#e3f2fd';
         }
     }};
-    color: white;
-`;
-
-const CancelButton = styled.button`
-    width: 100%;
-    padding: 12px;
-    background: #f44336;
-    color: white;
-    border: none;
-    cursor: pointer;
-    transition: background 0.3s;
-    font-weight: 600;
-
-    &:hover {
-        background: #d32f2f;
-    }
-`;
-
-const ErrorMessage = styled.div`
-    text-align: center;
-    padding: 20px;
-    color: #f44336;
-    background: #fee2e2;
-    border-radius: 8px;
-    margin: 20px;
-`;
-
-const EmptyStateWrapper = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    padding: 40px;
-`;
-
-const BookButton = styled.button`
-    padding: 12px 24px;
-    background-color: #4f9e9d;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-    &:hover {
-        background-color: #3d7d7c;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
-    }
-
-    &:active {
-        transform: translateY(0);
-    }
-`;
-
-const NoAppointments = styled.div`
-    text-align: center;
-    padding: 30px;
-    color: #2e4a59;
-    font-size: 18px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 400px;
-`;
-
-const LogoLink = styled(Link)`
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    margin-bottom: 30px;
-`;
-
-const LogoText = styled.h1`
-    margin-left: 15px;
-    font-size: 24px;
-    font-weight: bold;
-    color: #2e4a59;
-    justify-content: center;
+    color: ${props => {
+        switch(props.status) {
+            case 'confirmed': return '#2e7d32';
+            case 'cancelled': return '#c62828';
+            default: return '#1565c0';
+        }
+    }};
 `;
 
 const ActionButtons = styled.div`
     display: flex;
-    gap: 10px;
-    padding: 15px;
-    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-top: 1px solid #eee;
 `;
 
 const ConfirmButton = styled.button`
-    padding: 12px 24px;
-    background-color: #4caf50;
+    background: #4caf50;
     color: white;
     border: none;
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 5px;
+    padding: 0.8rem;
     font-weight: 600;
-    transition: background-color 0.3s;
+    cursor: pointer;
+    flex: 1;
+    transition: opacity 0.2s;
+    &:hover { opacity: 0.9; }
+`;
 
-    &:hover {
-        background-color: #388e3c;
-    }
+const CancelButton = styled.button`
+    background: #f44336;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    transition: opacity 0.2s;
+    &:hover { opacity: 0.9; }
+`;
+
+const EmptyStateWrapper = styled.div`
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-top: 2rem;
+    font-size: 1.1rem;
 `;
 
 const TabContainer = styled.div`
     display: flex;
-    justify-content: center;
     gap: 1rem;
     margin-bottom: 2rem;
-    padding: 0.5rem;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-bottom: 2px solid #eee;
+    padding-bottom: 1rem;
 `;
 
 const TabButton = styled.button`
     padding: 0.8rem 1.5rem;
     border: none;
-    background: ${props => props.active ? '#4f9e9d' : 'transparent'};
-    color: ${props => props.active ? 'white' : '#2e4a59'};
-    border-radius: 8px;
+    background: ${props => props.active ? '#3498db' : 'transparent'};
+    color: ${props => props.active ? 'white' : '#666'};
+    border-radius: 25px;
     cursor: pointer;
     font-weight: 600;
     transition: all 0.3s ease;
-    
     &:hover {
-        background: ${props => props.active ? '#3d7d7c' : '#f0f0f0'};
-        transform: translateY(-2px);
+        background: ${props => props.active ? '#2980b9' : '#f0f0f0'};
     }
+`;
 
-    &:active {
-        transform: translateY(0);
-    }
+const ErrorMessage = styled.div`
+    text-align: center;
+    padding: 1rem;
+    color: #f44336;
+    background: #ffebee;
+    border-radius: 5px;
+    margin: 1rem;
 `;
 
 const ArrivalSection = styled.div`
@@ -691,6 +646,42 @@ const FilterButton = styled.button`
 
     &:hover {
         background: ${props => props.selected ? '#3d7d7c' : '#e6f3f3'};
+    }
+`;
+
+const LogoLink = styled(Link)`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    margin-bottom: 2rem;
+`;
+
+const LogoText = styled.span`
+    font-size: 2rem;
+    font-weight: bold;
+    color: #3498db;
+`;
+
+const NoAppointments = styled.div`
+    font-size: 1.2rem;
+    color: #888;
+    margin-bottom: 1.5rem;
+`;
+
+const BookButton = styled.button`
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.2s;
+    &:hover {
+        background: #217dbb;
     }
 `;
 

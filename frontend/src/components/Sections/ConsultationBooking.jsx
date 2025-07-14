@@ -34,12 +34,17 @@ const ConsultationBooking = () => {
         notes: ''
     });
     const [availableSlots, setAvailableSlots] = useState([]);
+    const [file, setFile] = useState(null); // Add to your formData state
 
     const handleChange = (e) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
+    };
+
+    const handleFileChange = (e) => { // Add this handler
+        setFile(e.target.files[0]);
     };
 
     const handleSubmit = async (e) => {
@@ -63,31 +68,39 @@ const ConsultationBooking = () => {
                 return;
             }
 
-            const appointmentData = {
-                physiotherapistId: formData.physiotherapistId,
-                date: formData.date,
-                time: formData.time,
-                condition: formData.condition,
-                notes: formData.notes,
-                phone: formData.phone.trim(),
-                name: formData.name,
-                email: formData.email
-            };
+            const formPayload = new FormData();
+            formPayload.append('physiotherapistId', formData.physiotherapistId);
+            formPayload.append('date', formData.date);
+            formPayload.append('time', formData.time);
+            formPayload.append('condition', formData.condition);
+            formPayload.append('notes', formData.notes);
+            formPayload.append('phone', formData.phone.trim());
+            formPayload.append('name', formData.name);
+            formPayload.append('email', formData.email);
+            if (file) {
+                formPayload.append('prescription', file);
+            }
 
-            const response = await axios.post(
-                'http://localhost:8080/api/appointment/create',
-                appointmentData,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                        'Content-Type': 'application/json'
+            try {
+                const response = await axios.post(
+                    'http://localhost:8080/api/appointment/create',
+                    formPayload,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                            'Content-Type': 'multipart/form-data'
+                        }
                     }
-                }
-            );
+                );
 
-            if (response.data.success) {
-                alert('Appointment booked successfully!');
-                navigate('/appointments');
+                if (response.data.success) {
+                    alert('Appointment booked successfully!');
+                    navigate('/appointments');
+                }
+            } catch (error) {
+                console.error('Appointment creation error:', error);
+                const errorMessage = error.response?.data?.msg || 'Failed to book appointment';
+                alert(errorMessage);
             }
         } catch (error) {
             console.error('Appointment creation error:', error);
@@ -280,6 +293,17 @@ const ConsultationBooking = () => {
                             value={formData.notes}
                             onChange={handleChange}
                             placeholder="Any additional information you'd like to share"
+                        />
+                    </FormGroup>
+
+                    <FormGroup>
+                        <Label htmlFor="prescription">Upload Prescription (PDF/Image)</Label>
+                        <Input
+                            type="file"
+                            id="prescription"
+                            name="prescription"
+                            accept=".pdf,image/*"
+                            onChange={handleFileChange}
                         />
                     </FormGroup>
 

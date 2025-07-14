@@ -4,7 +4,7 @@ const User = require('../models/User');
 const appointmentController = {
     createAppointment: async (req, res) => {
         try {
-            const { physiotherapistId, date, time, condition, notes } = req.body;
+            const { physiotherapistId, date, time, condition, notes, phone, name, email } = req.body;
             const user = await User.findById(req.user.id).select('name email phone');
 
             // Check if physiotherapist exists
@@ -31,16 +31,20 @@ const appointmentController = {
                 });
             }
 
+            // Save the uploaded file name if present
+            const prescriptionFile = req.file ? req.file.filename : null;
+
             const newAppointment = new Appointment({
                 userId: req.user.id,
                 physiotherapistId,
-                name: user.name,
-                email: user.email,
-                phone: user.phone,
+                name: name || user.name,
+                email: email || user.email,
+                phone: phone || user.phone,
                 date: new Date(date),
                 time,
                 condition,
-                notes
+                notes,
+                prescriptionFile // <-- Save the file name here
             });
 
             await newAppointment.save();

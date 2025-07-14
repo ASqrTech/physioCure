@@ -14,5 +14,6 @@ router.get('/users/me', auth, userController.getCurrentUser);
 router.get('/users/:id', auth, userController.getUserById);
 router.put('/users/:id', auth, userController.updateUser);
 router.delete('/users/:id', auth, userController.deleteUser);
+router.patch('/update-profile', auth, userController.updateProfile);
 
 module.exports = router;

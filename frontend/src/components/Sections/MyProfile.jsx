@@ -16,8 +16,30 @@ const MyProfile = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        // Add your update profile logic here
-        setIsEditing(false);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('http://localhost:8080/api/user/update-profile', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    phone: formData.phone,
+                    address: formData.address
+                })
+            });
+            const data = await response.json();
+            if (data.success) {
+                alert('Profile updated!');
+                setIsEditing(false);
+                // Optionally update user context here if needed
+            } else {
+                alert(data.msg || 'Failed to update profile');
+            }
+        } catch (err) {
+            alert('Error updating profile');
+        }
     };
 
     return (

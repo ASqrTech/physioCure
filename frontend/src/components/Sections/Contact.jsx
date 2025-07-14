@@ -112,12 +112,31 @@ export default function Contact() {
                 {errors.message && <ErrorText>{errors.message}</ErrorText>}
 
                 <SumbitWrapper className="flex">
-                  <ButtonInput
-                    type="submit"
-                    value={isSubmitting ? "Sending..." : "Send Message"}
-                    className="pointer animate radius8"
-                    disabled={isSubmitting}
-                  />
+                  <a
+                    href={`mailto:keerthisuper99@gmail.com?subject=${encodeURIComponent(formData.subject || 'Contact from Physio App')}&body=${encodeURIComponent(
+                      `Name: ${formData.fname}\nEmail: ${formData.email}\n\n${formData.message}`
+                    )}`}
+                    style={{
+                      display: 'inline-block',
+                      background: '#2e8b8e',
+                      color: '#fff',
+                      padding: '15px',
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                      fontWeight: 'bold',
+                      width: '100%',
+                      textAlign: 'center'
+                    }}
+                    onClick={e => {
+                      const formErrors = validateForm();
+                      if (Object.keys(formErrors).length > 0) {
+                        e.preventDefault();
+                        setErrors(formErrors);
+                      }
+                    }}
+                  >
+                    Send Message
+                  </a>
                 </SumbitWrapper>
               </Form>
             </div>
@@ -131,6 +150,24 @@ export default function Contact() {
                   <p>Phone: +1 234 567 890</p>
                 </ContactDetails>
               </ContactImgBox>
+            </div>
+            <div className="col-xs-12 col-sm-12 col-md-6 col-lg-6" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <a
+                href="mailto:keerthisuper99@gmail.com?subject=Contact%20from%20Physio%20App&body=Hi, I would like to get in touch regarding..."
+                style={{
+                  display: 'inline-block',
+                  background: '#2e8b8e',
+                  color: '#fff',
+                  padding: '18px 32px',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                  fontWeight: 'bold',
+                  fontSize: '1.2rem',
+                  textAlign: 'center'
+                }}
+              >
+                Email Us
+              </a>
             </div>
           </div>
         </div>

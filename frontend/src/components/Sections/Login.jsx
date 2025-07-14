@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
 import LogoIcon from "../../assets/svg/Logo"; // Your logo file
 import axios from "axios";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Login() {
   const [form, setForm] = useState({ 
@@ -13,6 +14,7 @@ export default function Login() {
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const navigate = useNavigate();
+  const { refetchUser } = useAuth();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,6 +50,8 @@ export default function Login() {
           ...user,
           role: user.role // Use role from server response
         }));
+
+        await refetchUser(); // <-- Add this line
 
         setMessage("Login successful!");
         setIsSuccess(true);

@@ -120,10 +120,14 @@ const ServiceBoxWrapper = styled.div`
   width: 20%;
   margin-right: 5%;
   padding: 80px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   @media (max-width: 860px) {
     width: 100%;
     text-align: center;
     padding: 40px 0;
+    margin-right: 0;
   }
 `;
 
